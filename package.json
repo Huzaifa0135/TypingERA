@@ -1,0 +1,11 @@
+{
+  "name": "typeera",
+  "private": true,
+  "version": "0.1.0",
+  "description": "TypeERA — Intelligent Adaptive Typing Training Platform",
+  "scripts": {
+    "dev": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "test": "npm --prefix frontend run test"
+  }
+}
