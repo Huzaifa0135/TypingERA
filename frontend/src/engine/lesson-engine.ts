@@ -48,4 +48,16 @@ export class LessonEngine {
   getTargetText(): string {
     return this.targetText;
   }
+
+  /**
+   * Grow the target text mid-session (e.g. append the next paragraph in a
+   * timed test). The new text must start with the current target, so the
+   * typed prefix and all recorded events stay valid; anything else is
+   * ignored. Returns true when the target was extended.
+   */
+  extendText(fullText: string): boolean {
+    if (!fullText.startsWith(this.targetText)) return false;
+    this.targetText = fullText;
+    return true;
+  }
 }

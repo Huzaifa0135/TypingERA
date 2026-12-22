@@ -36,19 +36,18 @@ let claimedChallengeKey: string | null = null;
 
 interface Props {
   soundOn: boolean;
-  showKeyboard: boolean;
   challenge: Challenge | null;
   onSessionSaved: () => void;
 }
 
 /**
- * V4 Battle workspace: race/ghost main card (2/3) + Elo card (1/3).
+ * Battle workspace: race/ghost main card (2/3) + Elo card (1/3). No virtual keyboard.
  */
-export function BattlePage({ soundOn, showKeyboard, challenge, onSessionSaved }: Props) {
+export function BattlePage({ soundOn, challenge, onSessionSaved }: Props) {
   const [ghosts, setGhosts] = useState<GhostReplay[]>([]);
   const [opponent, setOpponent] = useState<Opponent | null>(null);
   const [elo, setElo] = useState<EloState>(loadElo);
-  const [user, setUser] = useState<TypingProgress>({ wpm: 0, accuracy: 100, errors: 0, index: 0, progress: 0, elapsedMs: 0 });
+  const [user, setUser] = useState<TypingProgress>({ wpm: 0, accuracy: 100, errors: 0, index: 0, progress: 0, elapsedMs: 0, correctChars: 0, totalChars: 0, errorCountByKey: {} });
   const [ghostProgress, setGhostProgress] = useState(0);
   const [result, setResult] = useState<{ headline: string; detail: string; won: boolean; wpm: number; accuracy: number } | null>(null);
   const [resetKey, setResetKey] = useState(0);
@@ -84,7 +83,7 @@ export function BattlePage({ soundOn, showKeyboard, challenge, onSessionSaved }:
     setOpponent(opp);
     setResult(null);
     setCopied(false);
-    setUser({ wpm: 0, accuracy: 100, errors: 0, index: 0, progress: 0, elapsedMs: 0 });
+    setUser({ wpm: 0, accuracy: 100, errors: 0, index: 0, progress: 0, elapsedMs: 0, correctChars: 0, totalChars: 0, errorCountByKey: {} });
     setGhostProgress(0);
     setResetKey((k) => k + 1);
   }, []);
@@ -215,9 +214,9 @@ export function BattlePage({ soundOn, showKeyboard, challenge, onSessionSaved }:
     <Panel>
       <div className="space-y-6">
         {challenge && !result && (
-          <p className="rounded-xl border border-matrix/35 bg-matrix/[0.07] px-4 py-3 text-sm">
-            <span className="font-bold text-matrix">Challenge received:</span>{" "}
-            <span className="text-gray-100">{challenge.title}</span>
+          <p className="rounded-xl border border-[#C7D2FE] bg-[#EEF2FF] px-4 py-3 text-sm">
+            <span className="font-bold text-[#4338CA]">Challenge received:</span>{" "}
+            <span className="font-medium text-[#0F1E3D]">{challenge.title}</span>
             <span className="text-ash">
               {" "}— beat {challenge.wpm} WPM at {challenge.accuracy}% accuracy. Start typing to
               launch the ghost.
@@ -226,7 +225,7 @@ export function BattlePage({ soundOn, showKeyboard, challenge, onSessionSaved }:
         )}
 
         {(limitHit || (battlesLeft === 0 && !opponent)) && (
-          <p className="rounded-xl border border-red-500/40 bg-red-950/30 px-4 py-3 text-sm text-red-200">
+          <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-[#DC2626]">
             Weekly battle limit reached ({FREE_BATTLE_LIMIT} free battles). It resets on
             Monday — practice and weak-key drills stay unlimited.
           </p>
@@ -245,12 +244,12 @@ export function BattlePage({ soundOn, showKeyboard, challenge, onSessionSaved }:
               {result.won && <ParticleBurst />}
               <div
                 className={`relative text-2xl font-black tracking-tight ${
-                  result.won ? "text-matrix text-glow" : "text-gray-100"
+                  result.won ? "text-[#0D9488]" : "text-[#0F1E3D]"
                 }`}
               >
                 {result.headline}
               </div>
-              <p className="relative text-sm text-gray-300">{result.detail}</p>
+              <p className="relative text-sm text-[#475569]">{result.detail}</p>
               <div className="relative flex flex-wrap justify-center gap-2.5">
                 <button
                   className="btn disabled:cursor-not-allowed disabled:opacity-40"
@@ -289,16 +288,15 @@ export function BattlePage({ soundOn, showKeyboard, challenge, onSessionSaved }:
                 targetText={opponent.text}
                 resetKey={resetKey}
                 soundOn={soundOn}
-                showKeyboard={showKeyboard}
                 onProgress={(p) => {
                   setUser(p);
                   startGhostTimer(opponent);
                 }}
                 onComplete={handleComplete}
               />
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-4 text-xs text-ash">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-edge pt-4 text-xs text-ash">
                 <span className="min-w-0 truncate">
-                  Racing: <span className="font-medium text-matrix">{opponent.name}</span>
+                  Racing: <span className="font-medium text-[#4F46E5]">{opponent.name}</span>
                 </span>
                 <button className="btn-ghost !min-h-[40px] shrink-0" onClick={backToGhosts}>
                   Forfeit race
@@ -324,7 +322,7 @@ export function BattlePage({ soundOn, showKeyboard, challenge, onSessionSaved }:
                   variants={staggerParent}
                   initial="hidden"
                   animate="show"
-                  className="divide-y divide-white/[0.05] pt-1"
+                  className="divide-y divide-slate-100 pt-1"
                 >
                   {ghosts.map((g) => (
                     <motion.li
@@ -333,7 +331,7 @@ export function BattlePage({ soundOn, showKeyboard, challenge, onSessionSaved }:
                       className="flex flex-wrap items-center justify-between gap-3 py-3"
                     >
                       <div className="min-w-0">
-                        <div className="truncate font-semibold text-gray-100">{g.name}</div>
+                        <div className="truncate font-semibold text-[#0F1E3D]">{g.name}</div>
                         <div className="font-mono text-xs tabular-nums text-ash">
                           {g.wpm} WPM · {g.accuracy}% · Elo {g.elo}
                         </div>

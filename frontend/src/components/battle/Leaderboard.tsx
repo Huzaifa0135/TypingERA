@@ -26,21 +26,21 @@ function Row({
     <motion.li
       variants={riseIn}
       className={`flex items-center justify-between gap-3 min-h-[52px] px-2 py-2.5 text-sm ${
-        top ? "rounded-lg bg-matrix/[0.08]" : ""
+        top ? "rounded-lg bg-[#EEF2FF]" : ""
       }`}
     >
       <span className="flex min-w-0 items-center gap-3">
         <span
           className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-mono text-xs font-black ${
             top
-              ? "bg-gradient-to-b from-matrix-bright to-matrix-dim text-black shadow-glow-sm"
-              : "border border-white/10 bg-black/40 text-ash"
+              ? "bg-gradient-to-b from-matrix-bright to-matrix-dim text-white shadow-glow-sm"
+              : "border border-edge bg-slate-50 text-ash"
           }`}
         >
           {rank + 1}
         </span>
         <span className="min-w-0">
-          <span className="block truncate font-semibold text-gray-100">{title}</span>
+          <span className="block truncate font-semibold text-[#0F1E3D]">{title}</span>
           <span className="block text-xs text-ash">{sub}</span>
         </span>
       </span>
@@ -51,7 +51,7 @@ function Row({
   );
 }
 
-/** V4 Leaderboard: two ranked cards side by side. */
+/** Leaderboard: two ranked cards side by side. */
 export function Leaderboard({ sessions, ghosts }: Props) {
   const topSessions = [...sessions].sort((a, b) => b.wpm - a.wpm).slice(0, 10);
   const topGhosts = [...ghosts].sort((a, b) => b.wpm - a.wpm).slice(0, 10);
@@ -69,7 +69,7 @@ export function Leaderboard({ sessions, ghosts }: Props) {
             variants={staggerParent}
             initial="hidden"
             animate="show"
-            className="divide-y divide-white/[0.05] pt-1"
+            className="divide-y divide-slate-100 pt-1"
           >
             {topSessions.map((s, i) => (
               <Row
@@ -95,7 +95,7 @@ export function Leaderboard({ sessions, ghosts }: Props) {
             variants={staggerParent}
             initial="hidden"
             animate="show"
-            className="divide-y divide-white/[0.05] pt-1"
+            className="divide-y divide-slate-100 pt-1"
           >
             {topGhosts.map((g, i) => (
               <Row

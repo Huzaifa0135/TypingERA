@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-/** Card from the approved PNG design: #0b1116 surface, #1c262e border. */
+/** White card on the light theme: #FFFFFF surface, #E2E8F0 border. */
 export function Panel({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <section className={`panel p-4 sm:p-5 xl:p-6 ${className}`}>{children}</section>;
 }
@@ -20,7 +20,7 @@ export function StatItem({
       <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-ash">{label}</div>
       <div
         className={`mt-0.5 truncate font-mono text-lg font-bold tabular-nums sm:text-xl ${
-          danger ? "text-red-400" : "text-matrix"
+          danger ? "text-[#DC2626]" : "text-[#0F1E3D]"
         }`}
       >
         {value}
