@@ -4,38 +4,39 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Professional color model (see README "Color model").
-        // Green is accent/active/primary only — never long body text.
-        background: "#05080a",
-        surface: "#0b1116",
-        raised: "#11161c",
-        line: "#1c262e",
+        // Light balanced theme. Legacy aliases (matrix/accent/ash/edge/
+        // panel/raised/ink) keep working, mapped onto the light palette:
+        // indigo primary, navy text, slate secondary, white cards.
+        background: "#F6F8FC",
+        surface: "#FFFFFF",
+        raised: "#EEF2FF",
+        line: "#E2E8F0",
         ink: {
-          primary: "#f9fafb",
-          secondary: "#d1d5db",
-          muted: "#9ca3af",
+          primary: "#0F1E3D",
+          secondary: "#475569",
+          muted: "#64748B",
         },
         accent: {
-          DEFAULT: "#00ff41",
-          bright: "#5cff8a",
-          soft: "#7dffb0",
-          dim: "#00cc33",
+          DEFAULT: "#4F46E5",
+          bright: "#6366F1",
+          soft: "#A5B4FC",
+          dim: "#4338CA",
         },
-        success: "#00ff41",
-        warning: "#fbbf24",
-        danger: "#f87171",
+        success: "#0D9488",
+        warning: "#D97706",
+        danger: "#DC2626",
         matrix: {
-          DEFAULT: "#00ff41",
-          bright: "#5cff8a",
-          soft: "#7dffb0",
-          dim: "#00cc33",
-          dark: "#003b00",
-          faint: "#0a2e12",
+          DEFAULT: "#4F46E5",
+          bright: "#6366F1",
+          soft: "#A5B4FC",
+          dim: "#4338CA",
+          dark: "#312E81",
+          faint: "#EEF2FF",
         },
-        panel: "#0b1116",
-        panel2: "#11161c",
-        edge: "#1c262e",
-        ash: "#9ca3af",
+        panel: "#FFFFFF",
+        panel2: "#F1F5F9",
+        edge: "#E2E8F0",
+        ash: "#64748B",
       },
       fontFamily: {
         sans: [
@@ -48,25 +49,23 @@ export default {
         ],
       },
       boxShadow: {
-        glow: "0 0 18px rgba(0,255,65,0.45), 0 0 4px rgba(0,255,65,0.8)",
-        "glow-sm": "0 0 8px rgba(0,255,65,0.35)",
-        "glow-lg": "0 0 42px rgba(0,255,65,0.35), 0 0 12px rgba(0,255,65,0.45)",
-        "glow-red": "0 0 14px rgba(255,49,49,0.55)",
+        glow: "0 10px 24px -10px rgba(79,70,229,0.45)",
+        "glow-sm": "0 4px 12px -4px rgba(79,70,229,0.40)",
+        "glow-lg": "0 18px 36px -14px rgba(79,70,229,0.45)",
+        "glow-red": "0 8px 20px -8px rgba(220,38,38,0.40)",
         panel:
-          "inset 0 1px 0 rgba(255,255,255,0.05), 0 18px 40px -18px rgba(0,0,0,0.85), 0 0 0 1px rgba(0,255,65,0.06)",
-        lift: "inset 0 1px 0 rgba(255,255,255,0.07), 0 24px 48px -16px rgba(0,0,0,0.9), 0 0 32px -6px rgba(0,255,65,0.28)",
-        key: "0 4px 0 #04140a, 0 7px 14px rgba(0,0,0,0.75), inset 0 1px 0 rgba(255,255,255,0.14), inset 0 -8px 14px rgba(0,255,65,0.10), 0 0 10px rgba(0,255,65,0.16)",
-        "key-next":
-          "0 4px 0 #052e12, 0 8px 18px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.35), 0 0 22px rgba(0,255,65,0.75), 0 0 6px rgba(0,255,65,0.95)",
-        "key-down":
-          "0 1px 0 #04140a, 0 2px 6px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.1), 0 0 18px rgba(0,255,65,0.65)",
+          "0 1px 2px rgba(15,30,61,0.04), 0 12px 32px -16px rgba(15,30,61,0.14)",
+        lift: "0 2px 4px rgba(15,30,61,0.05), 0 20px 40px -18px rgba(15,30,61,0.20)",
+        key: "0 1px 2px rgba(15,30,61,0.08)",
+        "key-next": "0 0 0 2px rgba(79,70,229,0.35), 0 6px 16px -6px rgba(79,70,229,0.45)",
+        "key-down": "0 1px 2px rgba(15,30,61,0.12)",
       },
       keyframes: {
         blink: { "0%,100%": { opacity: "1" }, "50%": { opacity: "0.2" } },
         ringpulse: {
-          "0%": { boxShadow: "0 0 0 0 rgba(0,255,65,0.55), 0 0 22px rgba(0,255,65,0.7)" },
-          "70%": { boxShadow: "0 0 0 7px rgba(0,255,65,0), 0 0 22px rgba(0,255,65,0.7)" },
-          "100%": { boxShadow: "0 0 0 0 rgba(0,255,65,0), 0 0 22px rgba(0,255,65,0.7)" },
+          "0%": { boxShadow: "0 0 0 0 rgba(79,70,229,0.35)" },
+          "70%": { boxShadow: "0 0 0 7px rgba(79,70,229,0)" },
+          "100%": { boxShadow: "0 0 0 0 rgba(79,70,229,0)" },
         },
         caretglow: {
           "0%,100%": { opacity: "1" },

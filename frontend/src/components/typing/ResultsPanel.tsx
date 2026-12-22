@@ -42,8 +42,8 @@ export function ResultsPanel({
       <ParticleBurst />
 
       <motion.div variants={riseIn} className="section-head">
-        <h2 className="text-lg font-black tracking-tight text-white sm:text-xl">Session complete</h2>
-        <span className="rounded-full border border-matrix/45 bg-matrix/10 px-3 py-1 text-xs font-bold tracking-wide text-matrix">
+        <h2 className="text-lg font-black tracking-tight text-[#0F1E3D] sm:text-xl">Session complete</h2>
+        <span className="rounded-full border border-[#C7D2FE] bg-[#EEF2FF] px-3 py-1 text-xs font-bold tracking-wide text-[#4338CA]">
           Rank: {rank}
         </span>
       </motion.div>
@@ -53,7 +53,7 @@ export function ResultsPanel({
           <div className="text-[11px] font-semibold uppercase tracking-[0.25em] text-ash">
             Words per minute
           </div>
-          <div className="font-mono text-6xl font-black leading-none text-matrix text-glow sm:text-7xl">
+          <div className="font-mono text-6xl font-black leading-none text-[#4F46E5] sm:text-7xl">
             <CountUp value={wpm} />
           </div>
           <div className="mt-3 max-w-xs">
@@ -76,25 +76,25 @@ export function ResultsPanel({
       <motion.div variants={riseIn}>
         <h3 className="panel-title mb-2.5">Top 3 weak keys</h3>
         {weakKeys.length === 0 ? (
-          <p className="text-sm font-semibold text-matrix">No errors — flawless run.</p>
+          <p className="text-sm font-semibold text-[#0D9488]">No errors — flawless run.</p>
         ) : (
           <div className="flex flex-wrap gap-2">
             {weakKeys.map(({ key, errors }) => (
               <div
                 key={key}
-                className="rounded-xl border border-red-500/40 bg-red-950/40 px-3.5 py-2 text-center"
+                className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-center"
               >
-                <div className="font-mono text-xl font-black text-red-400">
+                <div className="font-mono text-xl font-black text-[#DC2626]">
                   {key === " " ? "Space" : key}
                 </div>
-                <div className="text-[11px] font-medium text-red-300/80">{errors} errors</div>
+                <div className="text-[11px] font-medium text-red-500">{errors} errors</div>
               </div>
             ))}
           </div>
         )}
       </motion.div>
 
-      <motion.div variants={riseIn} className="space-y-2.5 border-t border-white/[0.06] pt-5">
+      <motion.div variants={riseIn} className="space-y-2.5 border-t border-edge pt-5">
         <div className="flex flex-wrap gap-2.5">
           <button onClick={onTryAgain} className="btn">
             Try again

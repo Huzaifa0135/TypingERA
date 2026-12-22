@@ -36,7 +36,8 @@ export function CountUp({
   return <motion.span className={className}>{text}</motion.span>;
 }
 
-/** Animated progress bar (no shimmer sweep — calm and professional). */
+/** Animated progress bar (no shimmer sweep — calm and professional).
+ *  Tone names kept for callers: "green" now renders the indigo primary. */
 export function GlowBar({
   pct,
   tone = "green",
@@ -49,13 +50,13 @@ export function GlowBar({
   const clamped = Math.max(0, Math.min(100, pct));
   const fill =
     tone === "red"
-      ? "linear-gradient(90deg,#991b1b,#ef4444)"
+      ? "linear-gradient(90deg,#DC2626,#F87171)"
       : tone === "gray"
-        ? "linear-gradient(90deg,#3f4a44,#8fa398)"
-        : "linear-gradient(90deg,#007a20,#00ff41 65%,#7dffb0)";
+        ? "linear-gradient(90deg,#94A3B8,#CBD5E1)"
+        : "linear-gradient(90deg,#4338CA,#4F46E5 65%,#818CF8)";
   return (
     <div
-      className={`relative overflow-hidden rounded-full bg-black/70 ${className}`}
+      className={`relative overflow-hidden rounded-full bg-slate-100 ${className}`}
       role="progressbar"
       aria-valuenow={Math.round(clamped)}
       aria-valuemin={0}
@@ -65,7 +66,7 @@ export function GlowBar({
         className="h-full rounded-full"
         style={{
           background: fill,
-          boxShadow: tone === "green" ? "0 0 12px rgba(0,255,65,0.6)" : undefined,
+          boxShadow: tone === "green" ? "0 4px 10px -4px rgba(79,70,229,0.55)" : undefined,
         }}
         initial={{ width: 0 }}
         animate={{ width: `${clamped}%` }}
@@ -75,7 +76,7 @@ export function GlowBar({
   );
 }
 
-/** Small green particle burst — used once, on the results reveal. */
+/** Small indigo particle burst — used once, on the results reveal. */
 export function ParticleBurst({ count = 18 }: { count?: number }) {
   const reduce = useReducedMotion();
   const parts = useMemo(
@@ -99,7 +100,7 @@ export function ParticleBurst({ count = 18 }: { count?: number }) {
         <motion.span
           key={i}
           className="absolute rounded-full bg-matrix"
-          style={{ width: p.size, height: p.size, boxShadow: "0 0 8px rgba(0,255,65,0.9)" }}
+          style={{ width: p.size, height: p.size, boxShadow: "0 2px 6px rgba(79,70,229,0.45)" }}
           initial={{ x: 0, y: 0, opacity: 1, scale: 1 }}
           animate={{ x: p.x, y: p.y, opacity: 0, scale: 0.3 }}
           transition={{ duration: 1, delay: p.delay, ease: [0.16, 0.84, 0.44, 1] }}
@@ -126,20 +127,20 @@ export function RingGauge({
     <div className="flex flex-col items-center gap-1">
       <div className="relative h-[76px] w-[76px]">
         <svg viewBox="0 0 76 76" className="h-full w-full -rotate-90">
-          <circle cx="38" cy="38" r={r} fill="none" stroke="rgba(0,255,65,0.14)" strokeWidth="7" />
+          <circle cx="38" cy="38" r={r} fill="none" stroke="#E2E8F0" strokeWidth="7" />
           <motion.circle
             cx="38"
             cy="38"
             r={r}
             fill="none"
-            stroke="#00ff41"
+            stroke="#4F46E5"
             strokeWidth="7"
             strokeLinecap="round"
             strokeDasharray={c}
             initial={{ strokeDashoffset: c }}
             animate={{ strokeDashoffset: c - (clamped / 100) * c }}
             transition={{ type: "spring", stiffness: 70, damping: 20, delay: 0.15 }}
-            style={{ filter: "drop-shadow(0 0 6px rgba(0,255,65,0.7))" }}
+            style={{ filter: "drop-shadow(0 3px 6px rgba(79,70,229,0.35))" }}
           />
         </svg>
         <div className="absolute inset-0 flex items-center justify-center font-mono text-base font-bold text-matrix">

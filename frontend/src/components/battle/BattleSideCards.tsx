@@ -14,7 +14,7 @@ export function BattleSideCards({ elo, battlesLeft }: Props) {
   <Panel>
     <h2 className="card-title">Your rating</h2>
     <div className="mt-4 flex items-end gap-2">
-      <span className="font-mono text-6xl font-black leading-none tabular-nums text-matrix text-glow-soft">
+      <span className="font-mono text-6xl font-black leading-none tabular-nums text-[#0F1E3D]">
         {elo.rating}
       </span>
       <span className="pb-1 text-sm font-semibold text-ash">Elo</span>
@@ -26,7 +26,7 @@ export function BattleSideCards({ elo, battlesLeft }: Props) {
     <div className="mt-5 border-t border-edge pt-4">
       <div className="flex items-center justify-between">
         <span className="label">Battles this week</span>
-        <span className="font-mono text-sm font-bold tabular-nums text-white">
+        <span className="font-mono text-sm font-bold tabular-nums text-[#0F1E3D]">
           {battlesLeft === null ? "—" : `${battlesLeft}/${FREE_BATTLE_LIMIT} left`}
         </span>
       </div>
@@ -36,8 +36,8 @@ export function BattleSideCards({ elo, battlesLeft }: Props) {
             key={i}
             className={`h-2.5 flex-1 rounded-full ${
               battlesLeft !== null && i < battlesLeft
-                ? "bg-matrix shadow-glow-sm"
-                : "bg-white/10"
+                ? "bg-[#4F46E5] shadow-glow-sm"
+                : "bg-slate-200"
             }`}
           />
         ))}
@@ -53,15 +53,15 @@ export function BattleSideCards({ elo, battlesLeft }: Props) {
     <h2 className="card-title">How battles work</h2>
     <ol className="mt-3 space-y-2.5 text-sm leading-relaxed text-ash">
       <li>
-        <span className="font-mono font-bold text-matrix">1.</span> Pick a ghost — every
+        <span className="font-mono font-bold text-[#4F46E5]">1.</span> Pick a ghost — every
         finished practice session saves one.
       </li>
       <li>
-        <span className="font-mono font-bold text-matrix">2.</span> Start typing and the ghost
+        <span className="font-mono font-bold text-[#4F46E5]">2.</span> Start typing and the ghost
         replays its real keystroke timeline.
       </li>
       <li>
-        <span className="font-mono font-bold text-matrix">3.</span> Winner is decided by speed
+        <span className="font-mono font-bold text-[#4F46E5]">3.</span> Winner is decided by speed
         and accuracy together; Elo updates after each race.
       </li>
     </ol>

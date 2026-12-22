@@ -12,11 +12,11 @@ const ROWS = [
 ];
 
 function styleFor(rate: number, total: number): string {
-  if (total === 0) return "border-white/[0.06] bg-white/[0.02] text-gray-600";
-  if (rate === 0) return "border-matrix/50 bg-matrix/15 text-matrix";
-  if (rate < 0.1) return "border-matrix/25 bg-matrix/[0.07] text-matrix/80";
-  if (rate < 0.25) return "border-red-500/40 bg-red-950/50 text-red-300";
-  return "border-red-500 bg-red-900/70 text-red-200";
+  if (total === 0) return "border-edge bg-slate-50 text-slate-400";
+  if (rate === 0) return "border-teal-200 bg-teal-50 text-[#0D9488]";
+  if (rate < 0.1) return "border-amber-200 bg-amber-50 text-[#D97706]";
+  if (rate < 0.25) return "border-red-200 bg-red-50 text-red-500";
+  return "border-red-300 bg-red-100 text-[#DC2626]";
 }
 
 export function WeaknessHeatmap({ rates }: Props) {
@@ -42,11 +42,11 @@ export function WeaknessHeatmap({ rates }: Props) {
         </div>
       ))}
       <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 pt-2 text-[11px] text-ash">
-        <span><span className="text-matrix">■</span> 0% errors</span>
-        <span><span className="text-matrix/50">■</span> under 10%</span>
-        <span><span className="text-red-300">■</span> under 25%</span>
-        <span><span className="text-red-500">■</span> 25%+</span>
-        <span><span className="text-gray-600">■</span> not typed</span>
+        <span><span className="text-[#0D9488]">■</span> 0% errors</span>
+        <span><span className="text-[#D97706]">■</span> under 10%</span>
+        <span><span className="text-red-400">■</span> under 25%</span>
+        <span><span className="text-[#DC2626]">■</span> 25%+</span>
+        <span><span className="text-slate-300">■</span> not typed</span>
       </div>
     </div>
   );
