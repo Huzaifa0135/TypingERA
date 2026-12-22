@@ -6,10 +6,13 @@ export interface SessionRecord {
   wpm: number;
   accuracy: number;
   errorCountByKey: Record<string, number>;
+  skillScore?: number;
+  /** Per-key error rates from the diagnosis engine (Module 3), for the Weak keys card. */
+  keyRates?: Record<string, { errors: number; total: number; rate: number }>;
   completedAt: number; // timestamp
 }
 
-class TypeERADB extends Dexie {
+class TypingERADB extends Dexie {
   sessions!: Table<SessionRecord, number>;
 
   constructor() {
@@ -20,7 +23,7 @@ class TypeERADB extends Dexie {
   }
 }
 
-export const db = new TypeERADB();
+export const db = new TypingERADB();
 
 export async function saveSession(session: Omit<SessionRecord, "id">): Promise<number> {
   return db.sessions.add(session);
@@ -28,6 +31,10 @@ export async function saveSession(session: Omit<SessionRecord, "id">): Promise<n
 
 export async function getRecentSessions(limit = 10): Promise<SessionRecord[]> {
   return db.sessions.orderBy("completedAt").reverse().limit(limit).toArray();
+}
+
+export async function getAllSessions(): Promise<SessionRecord[]> {
+  return db.sessions.orderBy("completedAt").reverse().toArray();
 }
 
 export async function clearSessions(): Promise<void> {

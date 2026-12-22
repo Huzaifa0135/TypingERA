@@ -11,6 +11,7 @@ function getContext(): AudioContext {
 function beep(freq: number, durationMs: number, volume: number): void {
   try {
     const ctx = getContext();
+    if (ctx.state === "suspended") void ctx.resume();
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.frequency.value = freq;

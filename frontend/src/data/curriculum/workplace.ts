@@ -1,7 +1,7 @@
 export interface TextEntry {
   id: string;
   title: string;
-  category: "workplace" | "programming" | "daily" | "academic";
+  category: "workplace" | "programming" | "daily" | "academic" | "sprint" | "roman-urdu";
   text: string;
 }
 
@@ -26,6 +26,3 @@ export const workplaceTexts: TextEntry[] = [
   },
 ];
 
-export function getWorkplaceText(id: string): TextEntry | undefined {
-  return workplaceTexts.find((t) => t.id === id);
-}

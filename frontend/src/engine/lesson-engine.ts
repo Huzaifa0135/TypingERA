@@ -17,7 +17,7 @@ export class LessonEngine {
     const expected = this.targetText[this.currentIndex];
     const correct = key === expected;
 
-    this.events.push({ key, timestamp: Date.now(), correct });
+    this.events.push({ key, timestamp: Date.now(), correct, expectedKey: expected });
     this.currentIndex++;
   }
 

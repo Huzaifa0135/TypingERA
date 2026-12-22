@@ -1,8 +1,8 @@
 {
-  "name": "typeera",
+  "name": "typingera",
   "private": true,
   "version": "0.1.0",
-  "description": "TypeERA — Intelligent Adaptive Typing Training Platform",
+  "description": "TypingERA — hacker-dashboard typing trainer with ghost races and weak-key drills",
   "scripts": {
     "dev": "npm --prefix frontend run dev",
     "build": "npm --prefix frontend run build",
