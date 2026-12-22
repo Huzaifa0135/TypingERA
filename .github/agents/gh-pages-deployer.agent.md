@@ -1,6 +1,6 @@
 ---
 name: gh-pages-deployer
-description: Prepare and guide deployment of the TypeERA Vite React frontend to GitHub Pages.
+description: Prepare and guide deployment of the TypingERA Vite React frontend to GitHub Pages.
 tools: ["read", "edit", "search", "terminal"]
 ---
 

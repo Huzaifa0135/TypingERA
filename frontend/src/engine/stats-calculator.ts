@@ -12,10 +12,13 @@ export function calculateStats(
   const wpm = elapsedMinutes > 0 ? correctChars / 5 / elapsedMinutes : 0;
   const accuracy = totalChars > 0 ? (correctChars / totalChars) * 100 : 0;
 
+  // Weak keys are attributed to the EXPECTED character (the key the user
+  // needs to practise), not the wrong key they happened to press.
   const errorCountByKey: Record<string, number> = {};
   for (const e of events) {
     if (!e.correct) {
-      errorCountByKey[e.key] = (errorCountByKey[e.key] ?? 0) + 1;
+      const expected = (e.expectedKey ?? e.key).toLowerCase();
+      errorCountByKey[expected] = (errorCountByKey[expected] ?? 0) + 1;
     }
   }
 

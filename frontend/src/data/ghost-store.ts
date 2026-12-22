@@ -1,5 +1,8 @@
 import Dexie, { Table } from "dexie";
 import { KeystrokeEvent } from "../engine/types";
+import { FREE_BATTLE_LIMIT, weekStartOf, battlesRemaining } from "../engine/battle-limit";
+
+export { FREE_BATTLE_LIMIT };
 
 export interface GhostReplay {
   id?: number;
@@ -13,13 +16,24 @@ export interface GhostReplay {
   createdAt: number;
 }
 
+export interface BattleWeekRecord {
+  weekStart: number; // Monday 00:00 timestamp — primary key
+  count: number;
+}
+
 class GhostDB extends Dexie {
   ghosts!: Table<GhostReplay, number>;
+  battleWeeks!: Table<BattleWeekRecord, number>;
 
   constructor() {
     super("typeera-ghost-db");
     this.version(1).stores({
       ghosts: "++id, textId, createdAt",
+    });
+    // v2 (Module 5): weekly battle-limit counter stored in IndexedDB.
+    this.version(2).stores({
+      ghosts: "++id, textId, createdAt",
+      battleWeeks: "weekStart",
     });
   }
 }
@@ -41,33 +55,30 @@ export async function deleteGhost(id: number): Promise<void> {
   await ghostDb.ghosts.delete(id);
 }
 
-// Battle limit tracking (3 per week for free users)
-const BATTLE_LIMIT_KEY = "typeera-battle-limit";
 
-interface BattleLimit {
-  weekStart: number;
-  count: number;
+// --- Module 5, criterion 6: 3 ghost battles/week for free users, counted
+// in IndexedDB (one record per week, keyed by Monday 00:00). Challenge-link
+// races count as battles too — same race, same limit.
+export async function getBattlesUsedThisWeek(now = new Date()): Promise<number> {
+  const record = await ghostDb.battleWeeks.get(weekStartOf(now));
+  return record?.count ?? 0;
 }
 
-function getWeekStart(): number {
-  const now = new Date();
-  const day = now.getDay();
-  const diff = now.getDate() - day + (day === 0 ? -6 : 1);
-  return new Date(now.setDate(diff)).setHours(0, 0, 0, 0);
+export async function getBattlesRemaining(now = new Date()): Promise<number> {
+  return battlesRemaining(await getBattlesUsedThisWeek(now));
 }
 
-export function getBattlesThisWeek(): number {
-  const raw = localStorage.getItem(BATTLE_LIMIT_KEY);
-  if (!raw) return 0;
-  const data: BattleLimit = JSON.parse(raw);
-  if (data.weekStart !== getWeekStart()) return 0;
-  return data.count;
+/**
+ * Atomically claim one battle slot for this week.
+ * Returns remaining battles after the claim, or -1 if the limit is reached.
+ */
+export async function claimBattle(now = new Date()): Promise<number> {
+  const weekStart = weekStartOf(now);
+  return ghostDb.transaction("rw", ghostDb.battleWeeks, async () => {
+    const record = await ghostDb.battleWeeks.get(weekStart);
+    const used = record?.count ?? 0;
+    if (used >= FREE_BATTLE_LIMIT) return -1;
+    await ghostDb.battleWeeks.put({ weekStart, count: used + 1 });
+    return FREE_BATTLE_LIMIT - (used + 1);
+  });
 }
-
-export function incrementBattleCount(): void {
-  const current = getBattlesThisWeek();
-  const data: BattleLimit = { weekStart: getWeekStart(), count: current + 1 };
-  localStorage.setItem(BATTLE_LIMIT_KEY, JSON.stringify(data));
-}
-
-export const FREE_BATTLE_LIMIT = 3;

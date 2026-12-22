@@ -16,11 +16,17 @@ export function computeKeyErrorRates(
   events: KeystrokeEvent[],
   targetText: string
 ): Record<string, KeyErrorRate> {
+  // Full 26-key matrix: every a-z key exists for every session, even if
+  // it was never typed (Module 3, criterion 1).
   const rates: Record<string, KeyErrorRate> = {};
+  for (const letter of "abcdefghijklmnopqrstuvwxyz") {
+    rates[letter] = { errors: 0, total: 0, rate: 0 };
+  }
 
   events.forEach((e, i) => {
-    const expected = targetText[i];
-    if (!expected) return;
+    const raw = targetText[i];
+    if (!raw) return;
+    const expected = raw.toLowerCase();
     if (!rates[expected]) rates[expected] = { errors: 0, total: 0, rate: 0 };
     rates[expected].total++;
     if (!e.correct) rates[expected].errors++;
@@ -75,6 +81,6 @@ export function getTopWeakKeys(
   return Object.entries(rates)
     .filter(([, r]) => r.errors > 0)
     .map(([key, r]) => ({ key, rate: r.rate, errors: r.errors }))
-    .sort((a, b) => b.rate - a.rate)
+    .sort((a, b) => b.errors - a.errors || b.rate - a.rate)
     .slice(0, count);
 }

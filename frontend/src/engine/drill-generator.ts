@@ -5,6 +5,8 @@ const WORD_POOL = [
   "people", "into", "year", "your", "good", "some", "could", "them", "see", "other",
   "than", "then", "now", "look", "only", "come", "over", "think", "also", "back",
   "after", "work", "first", "well", "even", "want", "because", "these", "give", "most",
+  "quick", "jump", "quiz", "jazz", "zebra", "box", "fox", "exact", "vivid", "queue",
+  "fix", "six", "mix", "next", "extra", "oxygen", "puzzle", "breeze", "freeze", "wizard",
 ];
 
 export function generateDrillText(weakKeys: string[], wordCount = 25): string {
