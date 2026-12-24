@@ -2,9 +2,10 @@ import { useState, type ReactNode } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { AppSettings } from "../../data/settings-store";
 
-export type Tab = "course" | "test" | "battle" | "analytics" | "leaderboard";
+export type Tab = "course" | "play" | "test" | "battle" | "analytics" | "leaderboard";
 const NAV: Array<{id:Tab;label:string;icon:ReactNode}> = [
  {id:"course",label:"Course",icon:<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 4 2 9l10 5 10-5-10-5z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 9v5"/></svg>},
+ {id:"play",label:"Play",icon:<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9"/><path d="m10 8.5 5 3.5-5 3.5z"/></svg>},
  {id:"test",label:"Test",icon:<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4a3 3 0 0 1 6 0"/><path d="m9 14 2 2 4-4"/></svg>},
  {id:"battle",label:"Battle",icon:<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 4l11 11M20 4L9 15"/><path d="M14.5 14.5 20 20M9.5 14.5 4 20"/></svg>},
  {id:"analytics",label:"Analytics",icon:<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M5 20v-6M11 20V6M17 20v-9M3 20h19"/></svg>},
@@ -14,9 +15,9 @@ function Logo(){return <div className="flex items-center gap-2.5">
   <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-blue-600 font-black text-white shadow-md shadow-indigo-200">T</span>
   <span className="text-[21px] font-extrabold tracking-tight text-[#0F1E3D]">Typing<span className="text-indigo-600">ERA</span></span></div>;}
 interface ShellProps{tab:Tab;onTabChange:(t:Tab)=>void;soundOn:boolean;onToggleSound:()=>void;
-  challengeActive:boolean;level:number;levelPct:number;settings:AppSettings;
+  challengeActive:boolean;level:number;levelPct:number;levelTitle:string;streak:number;settings:AppSettings;
   onSettingsChange:(s:AppSettings)=>void;children:ReactNode;}
-export function AppShell({tab,onTabChange,soundOn,onToggleSound,challengeActive,level,levelPct,settings,onSettingsChange,children}:ShellProps){
+export function AppShell({tab,onTabChange,soundOn,onToggleSound,challengeActive,level,levelPct,levelTitle,streak,settings,onSettingsChange,children}:ShellProps){
   const [settingsOpen,setSettingsOpen]=useState(false);
   const [draft,setDraft]=useState(settings);
   const openSettings=()=>{setDraft(settings);setSettingsOpen(true);};
@@ -38,7 +39,7 @@ export function AppShell({tab,onTabChange,soundOn,onToggleSound,challengeActive,
           <div className="flex items-center gap-3">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-sm font-black text-white">{initials}</span>
             <div className="min-w-0"><div className="truncate text-[15px] font-bold text-[#0F1E3D]">{settings.accountName}</div>
-            <div className="text-xs text-slate-500">Level {level}</div></div>
+            <div className="text-xs text-slate-500">Level {level} · {levelTitle}{streak>0&&<span className="font-bold text-amber-600"> · 🔥 {streak}</span>}</div></div>
           </div>
           <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-200"><div className="h-full rounded-full bg-gradient-to-r from-indigo-600 to-teal-500 transition-all" style={{width:`${Math.min(100,levelPct)}%`}}/></div>
         </div>
@@ -67,10 +68,10 @@ export function AppShell({tab,onTabChange,soundOn,onToggleSound,challengeActive,
       </main>
     </div>
     <nav className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur md:hidden" aria-label="Main">
-      <div className="grid grid-cols-5" style={{paddingBottom:"env(safe-area-inset-bottom)"}}>
+      <div className="grid grid-cols-6" style={{paddingBottom:"env(safe-area-inset-bottom)"}}>
         {NAV.map(item=>{const active=tab===item.id;return (
           <button key={item.id} onClick={()=>onTabChange(item.id)} aria-current={active?"page":undefined}
-            className={`relative flex min-h-[60px] flex-col items-center justify-center gap-1 text-[11px] font-semibold ${active?"text-indigo-700":"text-slate-500"}`}>
+            className={`relative flex min-h-[60px] flex-col items-center justify-center gap-1 text-[10px] font-semibold ${active?"text-indigo-700":"text-slate-500"}`}>
             {active&&<span className="absolute inset-x-2 bottom-1.5 top-1.5 rounded-xl bg-indigo-50"/>}
             <span className="relative">{item.icon}</span><span className="relative max-w-full truncate px-0.5">{item.label}</span>
           </button>);})}
@@ -103,12 +104,12 @@ export function AppShell({tab,onTabChange,soundOn,onToggleSound,challengeActive,
     </AnimatePresence>
   </div>;
 }
-export function PageHeader({title,description,elo,level}:{title:string;description:string;elo:number;level:number}){
+export function PageHeader({title,description,elo,level,levelTitle,streak}:{title:string;description:string;elo:number;level:number;levelTitle:string;streak:number}){
   return <div className="no-print mb-6 flex flex-wrap items-start justify-between gap-4">
     <div><h1 className="text-[30px] font-extrabold leading-tight tracking-tight text-[#0F1E3D] sm:text-[34px]">{title}</h1>
     <p className="mt-1 flex items-center gap-2 text-[15px] text-slate-500">{description}<span className="h-1.5 w-1.5 rounded-full bg-indigo-500"/></p></div>
     <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2.5 shadow-sm">
-      <span className="text-sm font-bold text-[#0F1E3D]">Level {level}</span><span className="h-5 w-px bg-slate-200"/>
+      <span className="text-sm font-bold text-[#0F1E3D]">Level {level} · {levelTitle}</span>{streak>0&&<><span className="h-5 w-px bg-slate-200"/><span className="text-sm font-bold text-amber-600">🔥 {streak}</span></>}<span className="h-5 w-px bg-slate-200"/>
       <span className="text-sm font-semibold text-slate-600">{elo.toLocaleString()} Elo</span>
     </div></div>;
 }

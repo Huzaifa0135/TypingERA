@@ -6,12 +6,15 @@ import { getCourseProgress, saveLessonProgress, saveSession } from "../data/prog
 import { TypingArea, type TypingProgress } from "../components/typing/TypingArea";
 import { generateDrillText } from "../engine/drill-generator";
 import { computeSkillScore } from "../engine/skill-score";
+import { dailyParagraph, dateKey, streakFrom, XP_AWARDS } from "../engine/gamification";
+import { loadGamification, awardBonusXp, toast } from "../data/gamification-store";
+import type { Tab } from "../components/layout/AppShell";
 
-interface Props{soundOn:boolean;onSessionSaved:()=>void;sessionsWeakKeys:string[];}
+interface Props{soundOn:boolean;onSessionSaved:()=>void;sessionsWeakKeys:string[];onNavigate:(t:Tab)=>void;}
 type View={kind:"home"}|{kind:"lesson";lessonId:string}|{kind:"extra";title:string;text:string};
 const LEVEL_STYLE:Record<string,string>={Basic:"bg-teal-50 text-teal-700",Intermediate:"bg-indigo-50 text-indigo-700",Advanced:"bg-amber-50 text-amber-700",Special:"bg-violet-50 text-violet-700"};
 
-export function CoursePage({soundOn,onSessionSaved,sessionsWeakKeys}:Props){
+export function CoursePage({soundOn,onSessionSaved,sessionsWeakKeys,onNavigate}:Props){
   const [progress,setProgress]=useState<Record<string,LessonProgress>>({});
   const [view,setView]=useState<View>({kind:"home"});
   const [openCourse,setOpenCourse]=useState<string>(COURSES[0].id);
@@ -33,6 +36,7 @@ export function CoursePage({soundOn,onSessionSaved,sessionsWeakKeys}:Props){
     if(view.kind==="lesson"&&lesson){
       const passed=lessonPassed(wpm,accuracy,lesson);
       setResult({wpm,accuracy,passed});
+      if(passed){awardBonusXp(XP_AWARDS.lessonPass);toast(`🎓 Lesson passed — +${XP_AWARDS.lessonPass} XP`);}
       try{ await saveLessonProgress({lessonId:lesson.id,completed:true,passed,bestWpm:wpm,bestAccuracy:accuracy,attempts:1,updatedAt:Date.now()});
         await saveSession({textId:`course-${lesson.id}`,wpm,accuracy,errorCountByKey,skillScore:computeSkillScore({wpm,accuracy,events}),completedAt:Date.now()});
       }catch{/* storage unavailable */}
@@ -114,6 +118,19 @@ export function CoursePage({soundOn,onSessionSaved,sessionsWeakKeys}:Props){
         </section>;})}
     </div>
     <div className="space-y-6">
+      {(()=>{const game=loadGamification();const done=Boolean(game.daily[dateKey(new Date())]);
+        const streak=streakFrom(Object.keys(game.daily));return (
+      <section className="panel overflow-hidden">
+        <div className="bg-gradient-to-r from-indigo-700 to-blue-600 p-5 text-white">
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-indigo-100">Daily Challenge</p>
+            <span className="rounded-full bg-white/15 px-3 py-1 text-sm font-extrabold text-amber-200">🔥 {streak} day{streak===1?"":"s"}</span>
+          </div>
+          <h2 className="mt-2 text-xl font-extrabold">{dailyParagraph().title}</h2>
+          <p className="mt-1 text-sm text-indigo-100">{done?"Done today — new paragraph tomorrow.":"One short paragraph today. +60 XP, streak saved."}</p>
+        </div>
+        <div className="p-5"><button className="btn w-full" onClick={()=>onNavigate("play")}>{done?"✓ Done today — open Play":"▶ Start today's challenge"}</button></div>
+      </section>);})()}
       <section className="panel p-5">
         <h2 className="card-title">Your course progress</h2>
         <p className="mt-3 text-4xl font-black text-[#0F1E3D]">{overall}%</p>
