@@ -21,9 +21,11 @@ interface Props {
   onProgress?: (p:TypingProgress)=>void;
   /** Called when user is near the end so caller can append more text (timed test). */
   onNearEnd?: ()=>void;
+  /** Zen Mode: no timer/WPM/progress shown, gentle colours, no error buzz. */
+  zen?: boolean;
 }
 const LINE_H = 1.75;
-export function TypingArea({targetText,resetKey=0,soundOn=true,compact=true,enabled=true,autoFocus=false,onComplete,onProgress,onNearEnd}:Props){
+export function TypingArea({targetText,resetKey=0,soundOn=true,compact=true,enabled=true,autoFocus=false,onComplete,onProgress,onNearEnd,zen=false}:Props){
   const engineRef=useRef(new LessonEngine({targetText}));
   const prevTextRef=useRef(targetText);
   const cb=useRef({onComplete,onProgress,onNearEnd}); cb.current={onComplete,onProgress,onNearEnd};
@@ -95,7 +97,7 @@ export function TypingArea({targetText,resetKey=0,soundOn=true,compact=true,enab
     if(startedRef.current===null){ const now=Date.now(); startedRef.current=now; setStartedAt(now); }
     engine.handleKey(key);
     const idx=engine.getCurrentIndex(); setCurrentIndex(idx);
-    if(!correct){ setWrong(p=>new Set(p).add(before)); if(soundOn) playErrorSound(); }
+    if(!correct){ setWrong(p=>new Set(p).add(before)); if(soundOn&&!zen) playErrorSound(); }
     else if(soundOn) playKeySound();
     const s=engine.getStats(); setStats({wpm:s.wpm,accuracy:s.accuracy,errors:s.totalChars-s.correctChars});
     emit(idx);
@@ -104,7 +106,7 @@ export function TypingArea({targetText,resetKey=0,soundOn=true,compact=true,enab
       nearEndFiredFor.current=engine.getTargetText().length; cb.current.onNearEnd?.();
     }
     if(engine.isComplete()){ doneRef.current=true; cb.current.onComplete(s.wpm,s.accuracy,s.errorCountByKey,engine.getEvents()); }
-  },[enabled,soundOn,emit]);
+  },[enabled,soundOn,emit,zen]);
 
   useEffect(()=>{
     const h=(e:KeyboardEvent)=>{
@@ -131,12 +133,12 @@ export function TypingArea({targetText,resetKey=0,soundOn=true,compact=true,enab
           autoCapitalize="off" autoCorrect="off" autoComplete="off" spellCheck={false}
           onFocus={()=>setFocused(true)} onBlur={()=>setFocused(false)}
           onChange={e=>{const v=e.target.value; if(v)handleChar(v[v.length-1]); e.target.value="";}} />
-        <div className="mb-2 flex items-center justify-between text-xs">
+        {!zen&&<div className="mb-2 flex items-center justify-between text-xs">
           <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-bold tracking-widest ${startedAt?"bg-indigo-100 text-indigo-700":"bg-slate-100 text-slate-500"}`}>
             <span className={`h-1.5 w-1.5 rounded-full ${startedAt?"animate-pulse bg-indigo-600":"bg-slate-400"}`}/>{startedAt?"LIVE":"READY"}
           </span>
           <span className="font-mono tabular-nums text-slate-500">{formatElapsed(elapsedMs)}</span>
-        </div>
+        </div>}
         <div className="relative overflow-hidden" style={compact?{height:`${fontPx*LINE_H*3.15}px`}:undefined}>
           <motion.p ref={textRef} animate={{y:-lineOffset}} transition={{type:"spring",stiffness:260,damping:32}}
             className="relative whitespace-pre-wrap break-words font-medium text-slate-400"
@@ -147,7 +149,7 @@ export function TypingArea({targetText,resetKey=0,soundOn=true,compact=true,enab
             {targetText.split("").map((char,i)=>{
               const inWord=i>=wordBounds.start&&i<wordBounds.end;
               let cls=inWord?"text-slate-600":"text-slate-400";
-              if(i<currentIndex) cls=wrong.has(i)?"text-red-600 underline decoration-red-400 decoration-wavy underline-offset-4":"text-indigo-700";
+              if(i<currentIndex) cls=wrong.has(i)?(zen?"text-amber-600 underline decoration-amber-300 underline-offset-4":"text-red-600 underline decoration-red-400 decoration-wavy underline-offset-4"):(zen?"text-teal-700":"text-indigo-700");
               else if(i===currentIndex) cls="text-[#0F1E3D]";
               return <span key={i} ref={el=>{charRefs.current[i]=el;}}
                 className={`${cls} ${inWord&&i>=currentIndex?"rounded bg-indigo-50":""} transition-colors duration-100`}>{char}</span>;
@@ -155,13 +157,14 @@ export function TypingArea({targetText,resetKey=0,soundOn=true,compact=true,enab
           </motion.p>
           {compact&&<div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-[#F8FAFF] to-transparent"/>}
         </div>
-        <div className="mt-4 flex items-center justify-between text-xs text-slate-500">
+        {zen&&!startedAt&&<p className="mt-4 text-center text-sm text-slate-400">Click here and type slowly. No timer, no score.</p>}
+        {!zen&&<><div className="mt-4 flex items-center justify-between text-xs text-slate-500">
           <span className="font-mono tabular-nums">{stats.wpm} WPM{!startedAt&&<span className="ml-2 font-sans">{enabled?"Click here and start typing":"Press Start when you are ready"}</span>}</span>
           <span className="font-mono tabular-nums">{progress}%</span>
         </div>
         <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-200">
           <div className="h-full rounded-full bg-gradient-to-r from-indigo-600 to-blue-500 transition-all duration-300" style={{width:`${progress}%`}}/>
-        </div>
+        </div></>}
       </div>
     </div>
   );

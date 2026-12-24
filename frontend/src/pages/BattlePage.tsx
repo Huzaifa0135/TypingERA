@@ -19,6 +19,8 @@ import { computeSkillScore } from "../engine/skill-score";
 import { saveSession } from "../data/progress-store";
 import { updateElo, compositeScore, EloState } from "../engine/elo-calculator";
 import { Challenge, buildChallengeUrl } from "../utils/challenge";
+import { XP_AWARDS } from "../engine/gamification";
+import { awardBonusXp, toast } from "../data/gamification-store";
 
 
 interface Opponent {
@@ -150,6 +152,9 @@ export function BattlePage({ soundOn, challenge, onSessionSaved }: Props) {
     const userScore = compositeScore(wpm, accuracy);
     const oppScore = compositeScore(opponent.wpm, opponent.accuracy);
     const actual = userScore > oppScore ? 1 : userScore === oppScore ? 0.5 : 0;
+    const xpGain = XP_AWARDS.battleComplete + (actual === 1 ? XP_AWARDS.battleWinBonus : 0);
+    awardBonusXp(xpGain);
+    toast(actual === 1 ? `👻 Ghost defeated — +${xpGain} XP` : `Battle finished — +${xpGain} XP`);
     const newElo = updateElo(elo, opponent.elo, actual);
     setElo(newElo);
     saveElo(newElo);

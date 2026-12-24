@@ -8,6 +8,8 @@ import { COURSES } from "../data/courses";
 import { courseProgressPct, type LessonProgress } from "../engine/course-progress";
 import type { AppSettings } from "../data/settings-store";
 import type { Tab } from "../components/layout/AppShell";
+import { XP_AWARDS } from "../engine/gamification";
+import { awardBonusXp, toast } from "../data/gamification-store";
 
 interface Props{soundOn:boolean;settings:AppSettings;onSettingsChange:(s:AppSettings)=>void;
   onSessionSaved:()=>void;courseProgress:Record<string,LessonProgress>;
@@ -52,6 +54,8 @@ export function TestPage({soundOn,settings,onSettingsChange,onSessionSaved,cours
     const weak=getTopWeakKeys(l?.errorCountByKey??{},5).map(w=>w.key);
     const rep:Report={...r,totalChars:total,correctChars:correct,weakKeys:weak,date:Date.now()};
     setReport(rep); setPhase("done"); setTimeLeftMs(0);
+    const xpGain=XP_AWARDS.testComplete+(r.passed?XP_AWARDS.testPassBonus:0);
+    awardBonusXp(xpGain); toast(r.passed?`🏅 Test passed — +${xpGain} XP`:`Test complete — +${xpGain} XP. Every attempt counts.`);
     try{
       await saveTestResult({accountName:settings.accountName,instituteName:settings.instituteName,
         durationMinutes:duration,wpm:r.netWpm,grossWpm:r.grossWpm,accuracy:r.accuracy,
